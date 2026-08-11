@@ -1,0 +1,83 @@
+import mongoose from 'mongoose';
+import { usersService } from '../services/index.js';
+
+const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
+
+const getAllUsers = async (req, res) => {
+    try {
+        const users = await usersService.getAll();
+        res.send({ status: 'success', payload: users });
+    } catch (error) {
+        res.status(500).send({ status: 'error', error: 'Internal server error' });
+    }
+};
+
+const getUser = async (req, res) => {
+    try {
+        const userId = req.params.uid;
+
+        if (!isValidId(userId)) {
+            return res.status(400).send({ status: 'error', error: 'Invalid user id' });
+        }
+
+        const user = await usersService.getUserById(userId);
+
+        if (!user) {
+            return res.status(404).send({ status: 'error', error: 'User not found' });
+        }
+
+        res.send({ status: 'success', payload: user });
+    } catch (error) {
+        res.status(500).send({ status: 'error', error: 'Internal server error' });
+    }
+};
+
+const updateUser = async (req, res) => {
+    try {
+        const updateBody = req.body;
+        const userId = req.params.uid;
+
+        if (!isValidId(userId)) {
+            return res.status(400).send({ status: 'error', error: 'Invalid user id' });
+        }
+
+        const user = await usersService.getUserById(userId);
+
+        if (!user) {
+            return res.status(404).send({ status: 'error', error: 'User not found' });
+        }
+
+        await usersService.update(userId, updateBody);
+        res.send({ status: 'success', message: 'User updated' });
+    } catch (error) {
+        res.status(500).send({ status: 'error', error: 'Internal server error' });
+    }
+};
+
+const deleteUser = async (req, res) => {
+    try {
+        const userId = req.params.uid;
+
+        if (!isValidId(userId)) {
+            return res.status(400).send({ status: 'error', error: 'Invalid user id' });
+        }
+
+        const user = await usersService.getUserById(userId);
+
+        if (!user) {
+            return res.status(404).send({ status: 'error', error: 'User not found' });
+        }
+
+        await usersService.delete(userId);
+        res.send({ status: 'success', message: 'User deleted' });
+    } catch (error) {
+        res.status(500).send({ status: 'error', error: 'Internal server error' });
+    }
+};
+
+export default {
+    deleteUser,
+    getAllUsers,
+    getUser,
+    updateUser
+};
